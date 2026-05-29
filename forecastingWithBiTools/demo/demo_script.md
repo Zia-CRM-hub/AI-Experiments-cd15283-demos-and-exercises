@@ -6,6 +6,6 @@ I drag Date to columns and Loaves Sold to rows and I get the line chart. Same da
 
 If I click Describe Forecast Tableau tells me it used an ETS model, which stands for Error, Trend, Seasonal. It found a slight upward trend which matches our TREND() result and it found a seasonal period of 7 which is the weekly cycle. This is what our spreadsheet methods could not do.
 
-But I did not choose ETS. I cannot see the smoothing parameters and I cannot decide whether to use additive versus multiplicative seasonality. Tableau made those choices for me. For the bakery owner who just needs a number that is fine but if you need to understand why the forecast says what it says or if the automatic detection gets it wrong you are stuck.
+I did not choose ETS. I cannot see the smoothing parameters and I cannot decide whether to use additive versus multiplicative seasonality. Tableau made those choices for me. For the bakery owner who just needs a number that is fine but if you need to understand why the forecast says what it says or if the automatic detection gets it wrong you are stuck.
 
 If you need that level of control you have to build the model yourself in Python.

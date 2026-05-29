@@ -2,7 +2,7 @@ Demo: Prophet as an Auto-Tuned Classical Model
 
 Prophet takes a different approach from ARIMA. Instead of specifying AR and MA orders you give it the data and it decomposes the forecast into trend, seasonality, and regressors automatically. Less control but sensible defaults for most business problems.
 
-First we prepare the data. Prophet wants a DataFrame with columns ds and y, not a DatetimeIndex, and any regressors go in their own columns. We add temperature.
+We prepare the data. Prophet wants a DataFrame with columns ds and y, not a DatetimeIndex, and any regressors go in their own columns. We add temperature.
 
 We fit the model with yearly seasonality on, weekly and daily off because this is monthly data, and temperature as a regressor. One call to .fit() and it is done.
 
