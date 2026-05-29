@@ -1,11 +1,11 @@
 Demo: Forecasting in Spreadsheets
 
-We have 731 days of bread sales and the bakery owner wants to know how much to bake next week, so we are going to see what we can do with just spreadsheet functions and no code at all.
+A bakery has 731 days of sales data and needs a forecast for next week's production. This demo shows what spreadsheet functions alone can accomplish.
 
-The naive forecast is whatever happened yesterday, do that again. We take the last day's sales and paste that forward for two weeks. It is dead simple and dead flat and it serves as a baseline.
+The naive forecast repeats the last observed value. Take the final day's sales and copy it forward for two weeks. This produces a flat baseline.
 
-The moving average is better because it smooths out the randomness. We take AVERAGE of the last 7 days and if Monday was weirdly low and Wednesday was weirdly high they cancel out. The 7-day window is nice because it covers a full week. The 30-day window is smoother still but it is averaging over a whole month so it is slower to react to recent changes.
+The moving average smooths random variation by averaging over a window. A 7-day window covers one full week, so day-of-week effects within that window cancel each other. A 30-day window is smoother but reacts more slowly to recent changes because it averages over a longer period.
 
-TREND actually fits a line through all 731 days and the slope is positive. The bakery is growing, roughly an extra loaf every three days. That is useful information but it is still just a line. It cannot bend and it certainly cannot tell you that Saturdays are 15 percent busier than Mondays.
+TREND fits a straight line through all 731 days. In this case the slope is positive: the bakery is growing by roughly one additional loaf every three days. That reveals long-term growth, but a straight line cannot capture curvature or day-of-week effects such as Saturdays being fifteen percent busier than Mondays.
 
-All three methods give you a number. They answer roughly how much. But none of them can answer how much on Saturday versus Wednesday. For that you need something that understands the weekly cycle which is what we will get to with decomposition and seasonal models.
+All three methods return a single point estimate. None of them distinguish Saturday from Wednesday. Capturing weekly seasonality requires decomposition or a seasonal model.

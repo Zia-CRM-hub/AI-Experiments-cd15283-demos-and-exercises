@@ -1,11 +1,11 @@
 Demo: Training a Neural Forecasting Model
 
-We have monthly subscriber data for a streaming service and the growth follows an S-curve with explosive early growth that is now decelerating. There is a COVID bump and a price-hike dip baked in. ARIMA assumes linear dynamics so it cannot capture any of this. N-BEATS can.
+Monthly subscriber data for a streaming service follows an S-curve: rapid early growth that is now decelerating. The series also contains a COVID-driven increase and a subsequent dip from a price increase. ARIMA assumes linear dynamics, so it cannot represent these nonlinear features. N-BEATS can.
 
-We load the data and plot it. The S-curve shape is immediately visible. We split at the end of 2023 and train N-BEATS with two years of input history, predicting twelve months ahead. The quantile regression gives us uncertainty bands, not just a single number but a range of plausible outcomes.
+The data are loaded and plotted, then split at the end of 2023. N-BEATS is trained with a two-year input history and a twelve-month forecast horizon. Quantile regression produces uncertainty bands, giving a range of plausible outcomes rather than a single point estimate.
 
-We fit an ARIMA baseline for comparison with the same data and the same split.
+An ARIMA baseline is fit on the same data with the same split for comparison.
 
-When you plot both forecasts against actual subscribers the difference is obvious. ARIMA projects a straight line and it cannot bend. N-BEATS follows the curve because it learned the nonlinear growth pattern from the data and the uncertainty bands give you the range of outcomes which is what you actually need for capacity planning and budgeting.
+When plotted against actual subscriber counts, ARIMA projects a straight line that cannot follow the curvature. N-BEATS reproduces the nonlinear growth pattern because it learned the shape from the data. The uncertainty bands from quantile regression support capacity planning and budgeting by quantifying the range of possible outcomes.
 
-N-BEATS also gives you uncertainty bands from the quantile regression so you get a range of plausible outcomes rather than a single number while ARIMA in this notebook is just a point forecast. N-BEATS cannot tell you why it chose that shape. There are no coefficients to inspect, no Ljung-Box test to run, no AIC to compare. If a stakeholder asks why does the curve bend here the honest answer is because the network learned it from the data. For this subscriber problem that is fine because the shape is what matters. For a grid operator who needs to defend their forecast to a regulator that might not be enough.
+N-BEATS does not provide coefficients, Ljung-Box statistics, or AIC values. If a stakeholder asks why the curve bends at a particular point, the only answer is that the network learned the pattern from the data. For subscriber forecasting the shape itself is the primary requirement, and interpretability is secondary. For regulated industries where every modeling decision must be defensible, the lack of interpretability may be a limitation.

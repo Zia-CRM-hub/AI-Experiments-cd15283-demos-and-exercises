@@ -1,11 +1,11 @@
 Demo: Fitting ARIMA and SARIMAX with statsmodels
 
-We have eight years of monthly electricity demand for a regional utility plus average temperatures and they need to forecast twelve months ahead so grid operators can plan capacity. We will fit two models to the same dataset and see what difference the extra information makes.
+Eight years of monthly electricity demand from a regional utility, together with average temperatures, are used to forecast twelve months ahead for capacity planning. Two models are fit to the same dataset: an ARIMA model without seasonality or exogenous variables, and a SARIMAX model with seasonal terms and temperature.
 
-We load the data and set up a train-test split with everything through 2023 as training and 2024 as the test set. Before picking model orders we look at the autocorrelation structure by seasonally differencing first at lag 12 to remove the annual cycle then checking ACF and PACF on what is left. The spike at lag 1 in the ACF suggests an MA(1) component and the seasonal spikes at lag 12 confirm we need seasonal terms.
+The data are loaded and split into training (through 2023) and test (2024) sets. Before selecting model orders, the series is seasonally differenced at lag 12 to remove the annual cycle. ACF and PACF are computed on the differenced series. A spike at lag 1 in the ACF indicates an MA(1) component, and seasonal spikes at lag 12 indicate the need for seasonal terms.
 
-We start with a plain ARIMA(2,1,1) with no seasonality and no temperature. It fits and it forecasts but the prediction intervals are wide because the model cannot capture the annual cycle so it is fundamentally uncertain about what demand will look like in July versus January.
+First, ARIMA(2,1,1) is fit without seasonality and without temperature. The model converges and produces forecasts, but the prediction intervals are wide because the annual cycle is unmodeled. Without seasonal structure, the model cannot distinguish between July and January demand.
 
-Then we fit SARIMAX(1,1,1)(1,1,1,12) with temperature as an exogenous variable. The AIC drops substantially which tells us temperature is genuinely helping the model. For the forecast we need future temperatures so we use seasonal averages from the training data though in production you would use actual weather forecasts.
+Next, SARIMAX(1,1,1)(1,1,1,12) is fit with temperature as an exogenous variable. The AIC is substantially lower than the ARIMA fit, indicating that temperature improves model fit. Forecasting with SARIMAX requires future temperature values. Seasonal averages from the training period are used as a proxy; a production system would use actual weather forecasts.
 
-When you compare the two forecasts side by side the difference is in the intervals. SARIMAX's are tighter because the seasonal component and temperature explain variation that ARIMA treats as noise. For grid operators those tighter intervals matter because they tell you the range of demand you actually need to prepare for.
+The SARIMAX prediction intervals are tighter than those from ARIMA. The seasonal component and the temperature variable explain variation that ARIMA absorbs into the noise term. Tighter intervals reduce the range of demand that grid operators must plan for, which directly improves capacity planning.

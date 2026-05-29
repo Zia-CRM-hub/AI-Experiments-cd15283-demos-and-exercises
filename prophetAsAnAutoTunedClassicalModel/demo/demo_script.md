@@ -1,13 +1,13 @@
 Demo: Prophet as an Auto-Tuned Classical Model
 
-Prophet takes a different approach from ARIMA. Instead of specifying AR and MA orders you give it the data and it decomposes the forecast into trend, seasonality, and regressors automatically. Less control but sensible defaults for most business problems.
+Prophet uses a different approach from ARIMA. Rather than specifying AR and MA orders, you supply the data and Prophet decomposes the forecast into trend, seasonality, and regressors automatically. This gives less manual control but provides sensible defaults for most business problems.
 
-We prepare the data. Prophet wants a DataFrame with columns ds and y, not a DatetimeIndex, and any regressors go in their own columns. We add temperature.
+Prophet requires a DataFrame with columns ds and y instead of a DatetimeIndex. Regressors are added as separate columns. Temperature is included as an additional regressor.
 
-We fit the model with yearly seasonality on, weekly and daily off because this is monthly data, and temperature as a regressor. One call to .fit() and it is done.
+The model is fit with yearly seasonality enabled and weekly and daily seasonality disabled because the data are monthly. One call to .fit() completes the estimation.
 
-The component plot is Prophet's killer feature. It breaks the forecast into pieces. Trend shows the long-run direction, yearly seasonality shows the annual cycle, and the temperature effect shows how demand responds to temperature independently of the seasonal pattern. You get all of this for free.
+Prophet produces a component plot that decomposes the forecast into constituent parts. The trend component shows the long-run direction. The yearly seasonality component shows the annual cycle. The temperature effect shows how demand responds to temperature independently of the seasonal pattern.
 
-When we compare to ARIMA visually Prophet captures the seasonal shape that ARIMA misses. ARIMA projects a flat line because it has no seasonal component and Prophet's forecast has the summer and winter peaks.
+When compared to the non-seasonal ARIMA fit, Prophet captures the seasonal shape that ARIMA misses. The ARIMA projection is approximately flat because it lacks a seasonal component, while Prophet's forecast reproduces the summer and winter peaks.
 
-With ARIMA you control every parameter. You can run Ljung-Box tests, check normality, and compare AIC. With Prophet you get sensible defaults and nice component plots but less insight into the math. For a quick business forecast Prophet is often the right choice but for a situation where you need to understand and justify every modeling decision ARIMA gives you more to work with.
+ARIMA offers full control over parameters. You can run Ljung-Box tests, check normality, and compare AIC. Prophet provides sensible defaults and component plots with less transparency into the underlying mathematics. For a rapid business forecast Prophet is often appropriate. For situations requiring detailed justification of every modeling decision, ARIMA provides more diagnostic material.

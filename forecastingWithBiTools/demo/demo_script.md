@@ -1,11 +1,11 @@
 Demo: Forecasting with BI Tools
 
-We just built three forecasts by hand in a spreadsheet and they were useful but flat. None of them could tell us about the Saturday bump. Now we will see what happens when we hand the same bakery sales data to Tableau.
+Spreadsheet forecasts built by hand produce flat projections. They do not capture the Saturday bump in bakery sales. Feeding the same 731-day dataset into Tableau yields different results.
 
-I drag Date to columns and Loaves Sold to rows and I get the line chart. Same data, 731 days. Now I right-click on the chart and hit Show Forecast and Tableau projects forward. Look at the shape. It is not flat. It has bumps. It has a weekly pattern. Tableau detected the 7-day cycle automatically.
+In Tableau, placing Date on columns and Loaves Sold on rows produces the line chart. Activating Show Forecast generates a forward projection with visible weekly bumps instead of a flat line. Tableau detected the 7-day cycle automatically.
 
-If I click Describe Forecast Tableau tells me it used an ETS model, which stands for Error, Trend, Seasonal. It found a slight upward trend which matches our TREND() result and it found a seasonal period of 7 which is the weekly cycle. This is what our spreadsheet methods could not do.
+The Describe Forecast dialog shows that Tableau used an ETS (Error, Trend, Seasonal) model. It identified a slight upward trend, consistent with the TREND() result, and a seasonal period of 7 days. The spreadsheet methods could not detect this weekly pattern.
 
-I did not choose ETS. I cannot see the smoothing parameters and I cannot decide whether to use additive versus multiplicative seasonality. Tableau made those choices for me. For the bakery owner who just needs a number that is fine but if you need to understand why the forecast says what it says or if the automatic detection gets it wrong you are stuck.
+Tableau selected the ETS model automatically. The smoothing parameters are hidden, and the seasonality type (additive or multiplicative) is not user-configurable through this interface. This automation is sufficient when the only requirement is a forecasted number. It becomes a limitation when the forecast logic must be explainable or when the automatic detection is incorrect.
 
-If you need that level of control you have to build the model yourself in Python.
+For full control over model selection, parameters, and seasonality assumptions, build the model in Python.

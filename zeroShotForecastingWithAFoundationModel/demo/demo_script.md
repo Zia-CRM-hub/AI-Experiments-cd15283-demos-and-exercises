@@ -1,11 +1,11 @@
 Demo: Zero-Shot Forecasting with a Foundation Model
 
-Chronos-2 was pretrained on millions of time series. It has never seen our subscriber data but it recognizes patterns like S-curve growth from its training. No fit() call is needed.
+Chronos-2 was pretrained on millions of time series. It has not seen the subscriber data in this demo, but it recognizes general patterns such as S-curve growth from its training corpus. No fit() call is required.
 
-We load the same subscriber data and split the same way. Then we load Chronos-2, the small bolt variant, and call predict with one hundred samples for uncertainty estimation. That is it. No parameter selection, no training, no waiting. If Chronos-2 is not installed we fall back to ARIMA so the demo still runs.
+The subscriber data are loaded with the same train-test split used in previous demos. Chronos-2 small is loaded and predict is called with one hundred samples for uncertainty estimation. No parameter selection, training, or waiting is involved. If Chronos-2 is not installed, the demo falls back to ARIMA.
 
-We fit ARIMA as a baseline and plot both forecasts. Chronos-2 should capture the nonlinear growth shape while ARIMA projects a straight line.
+ARIMA is fit as a baseline and both forecasts are plotted. Chronos-2 should reproduce the nonlinear growth shape while ARIMA projects a straight line.
 
-We run a backtest on ARIMA using Darts' historical_forecasts, which slides the training window forward and generates forecasts at multiple points in history, giving us MAE, RMSE, and MAPE across many evaluation windows. A single forecast can be lucky or unlucky and backtesting averages that out.
+A backtest is run on ARIMA using Darts' historical_forecasts, which advances the training window and generates forecasts at multiple historical points. This produces MAE, RMSE, and MAPE across many evaluation windows. A single forecast can be anomalous; backtesting averages across windows.
 
-Foundation models change the workflow because instead of spending time on model selection and training you spend zero time and the model already knows general patterns. The question becomes whether that general knowledge is good enough for your specific data. For short series where training data is limited the foundation model often wins. For long, well-behaved series a tuned ARIMA or N-BEATS might still be better.
+Foundation models shift the workflow from model selection and training to evaluation of general knowledge against specific data. For short series with limited training data, the foundation model often outperforms. For long, well-behaved series, a tuned ARIMA or N-BEATS may still be preferable.
