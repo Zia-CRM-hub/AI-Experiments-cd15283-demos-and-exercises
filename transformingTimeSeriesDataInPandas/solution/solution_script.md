@@ -1,9 +1,12 @@
 Solution: Transforming Time-Series Data in pandas
 
-Two series with different properties must be evaluated for stationarity before fitting ARIMA. The bike-share rides exhibit a clear seasonal wave, with high counts in summer and low counts in winter. The mean drifts over time, which is the signature of a non-stationary series. The temperature series oscillates around a fixed level with no long-term drift. Only the rides require differencing.
+Before fitting ARIMA on a time series, we need to know whether the data is already stationary or if it needs to be transformed. In this exercise, we look at two examples: daily bike-share rides and Melbourne temperatures.
 
-Rolling statistics are computed for both series. A 30-day rolling mean on the rides traces the seasonal wave. The rolling standard deviation remains approximately constant, indicating stable variance. A drifting mean with stable variance points to differencing rather than a log transform. The temperature rolling mean is flat from the outset.
+We start by computing 30-day rolling means and standard deviations for each series, then run the Augmented Dickey-Fuller test on both raw series. 
 
-The Augmented Dickey-Fuller test confirms the visual assessment. The rides return a p-value above 0.05, indicating non-stationarity. First differencing with diff().dropna() replaces each value with the day-over-day change. The original value of 4,200 rides becomes +150 rides relative to the prior day. This removes the level and the seasonal trend. ADF on the differenced series returns a p-value below 0.05, confirming stationarity. The temperatures pass ADF on the raw series and are left unchanged.
+We apply differencing to the rides, replacing each value with the day-over-day change. When we re-run the ADF test on the differenced series, we confirm it is now stationary.
 
-The plot overlays the original rides with the rolling mean and a one-standard-deviation band. Below it, the differenced series is shown with a zero line. The original displays the seasonal wave; the differenced version oscillates around zero.
+
+this set of plots shows side-by side how the patterns of the data look in the regular and differenced data. 
+
+ The rolling mean traces a clear seasonal wave, high in summer and low in winter, bounded by a one-standard-deviation band. The bottom-left panel shows the differenced rides oscillating around zero. The top-right panel shows the Melbourne temperatures with a flat rolling mean and no visible trend. The bottom-right panel shows the differenced temperatures also centered on zero.

@@ -1,9 +1,9 @@
 Solution: Time-Series Modeling with statsmodels
 
-Monthly airline passenger counts display a clear annual cycle. The relevant question is whether adding a seasonal component to the model is justified by the improvement in fit, given the extra complexity.
+We use monthly airline passenger counts to test whether the extra complexity of a seasonal model pays off.
 
-The data are split chronologically, holding out the last twelve months as the test set. Everything before is used for training. ARIMA(2,1,1) is fit with no seasonal terms and no exogenous variables. This model has no mechanism to distinguish summer from winter, so it treats the seasonal oscillation as noise. The prediction intervals are wide because the cycle is absorbed into the uncertainty term.
+The plain ARIMA model cannot see the annual cycle, so it absorbs the seasonal peaks into the error term. The prediction intervals spread wide to cover that unmodeled variation. The seasonal model recognizes the twelve-month pattern and assigns it to the seasonal component instead of the noise.
 
-SARIMAX(1,1,1)(1,1,1,12) is then fit. The seasonal order directs the model to use patterns twelve months back. The resulting twelve-month forecast has tighter prediction intervals because the seasonal terms explain variation that ARIMA was forced to treat as random. Narrower intervals provide a smaller range of outcomes for planning.
+AIC and BIC drop substantially for the seasonal model, confirming the extra parameters earned their keep. The average interval width narrows by roughly half, which is the practical payoff: the forecast is both more accurate and less uncertain.
 
-AIC, BIC, and average interval width are compared. SARIMAX is lower on all three. AIC and BIC reward better fit while penalizing extra parameters; lower values indicate the additional complexity was justified. The plot shows both forecasts against train and test. ARIMA projects a flat line with wide bands. SARIMAX follows the seasonal peaks and troughs.
+On the plot, the plain model projects a flat trend with wide bands that miss every seasonal peak. The seasonal model tracks the actual peaks and troughs through the test year.

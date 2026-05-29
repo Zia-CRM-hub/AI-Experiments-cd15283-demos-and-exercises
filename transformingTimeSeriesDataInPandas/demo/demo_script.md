@@ -1,13 +1,13 @@
 Demo: Transforming Time-Series Data in pandas
 
-Most forecasting models assume stationarity: the statistical properties that generate the series do not change over time. Real data rarely satisfies this assumption, so checks and transformations are necessary.
+Most forecasting models need the data to be stationary. That means the statistical properties should not change over time. Real data almost never satisfies this perfectly, so we need to check for it and fix it when it is not.
 
-This demo uses cleaned daily ride counts from a bike-sharing service. The first check is a 30-day rolling mean and rolling standard deviation. The rolling mean traces a seasonal wave, high in summer and low in winter. A changing mean violates stationarity. The rolling standard deviation stays approximately constant, so the variance is stable.
+In this demo we use daily minimum temperatures in Melbourne from 1981 to 1990. We start by computing a 30-day rolling mean and standard deviation. The rolling mean traces a clear seasonal wave, high in summer and low in winter. That changing mean is exactly what violates stationarity. The rolling standard deviation stays roughly flat, so the variance is stable.
 
-Rolling statistics provide a visual check. A formal test is the Augmented Dickey-Fuller test, which returns a test statistic and a p-value. A p-value below 0.05 indicates stationarity; above 0.05 indicates non-stationarity. The ADF test on the raw series rejects stationarity, confirming the visual evidence.
+Rolling statistics give us a visual check. Then we run the Augmented Dickey-Fuller test. It returns a test statistic and a p-value. Below 0.05 means stationary, above means non-stationary. On the raw temperature series the p-value is well above 0.05, so we reject stationarity. The visual evidence holds up.
 
-Differencing removes the level and usually the long-term trend. In pandas, .diff() replaces each observation with the change from the previous day. The raw value of 4,200 rides becomes +150 rides relative to the day before. ADF is rerun on the differenced series and now indicates stationarity.
+Differencing removes the level and usually the long-term trend. In pandas, diff() replaces each observation with the change from the previous day. Twelve degrees today becomes plus two degrees relative to yesterday. We rerun ADF on the differenced series and the p-value drops below 0.05. Stationarity achieved.
 
 The original series shows the seasonal wave. The differenced series oscillates around zero with no visible trend. ARIMA-style models use the differenced series internally.
 
-Train-test splits for time series must preserve chronological order. Unlike many machine learning workflows, random shuffling is invalid. The last contiguous block is held out as the test set because forecasting predicts future values from past values.
+Train-test splits for time series must preserve chronological order. Unlike standard machine learning, random shuffling is invalid. We hold out the last contiguous block as the test set because forecasting predicts future values from past values.
