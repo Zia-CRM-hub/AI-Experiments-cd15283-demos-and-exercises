@@ -1,13 +1,20 @@
 Demo: Fitting ARIMA and SARIMAX with statsmodels
 
-Monthly airline passenger counts display a clear annual cycle. The relevant question is whether adding a seasonal component to the model is justified by the improvement in fit, given the extra complexity.
+Seasonal patterns show up in all kinds of real world time series, from the number of customers you might expect at your restaurant to the number of users trying to connect to your website. 
+ To properly account for htese seasonal variations, models must be configured with seasonal terms, otherwise those peaks get absorbed into the noise and the forecast flattens out. 
+ 
+In this demo, we use monthly airline passengers to see how this works in practice.
 
-We load the data and split chronologically, holding out the last twelve months as the test set. Everything before becomes the training set.
+We load the data and split chronologically, holding out the last twelve months.
 
-We fit an ARIMA model with two autoregressive terms, one difference, and one moving-average term, and no seasonal component. Because this model cannot distinguish July from January, it treats the seasonal oscillation as noise.
+We fit a plain ARIMA model with two autoregressive terms, one difference, and one moving-average term, but no seasonal component. Because this model cannot see the annual cycle, it treats the seasonal oscillation as noise. 
 
-We fit a SARIMAX model with the same non-seasonal terms plus a seasonal component at lag twelve. The model now recognizes the annual pattern.
+Next we add a seasonal component at lag twelve and refit. Now the model can appropriately capture the annual pattern.
 
-We compare AIC, BIC, and average interval width. SARIMAX wins on all three. AIC and BIC reward better fit while penalizing extra parameters. The prediction intervals are wider for ARIMA and tighter for SARIMAX because the seasonal terms explain variation that ARIMA was forced to treat as random.
+We compare AIC, BIC, and average interval width. The seasonal model wins on all three. Lower AIC and BIC mean the extra parameters were worth the improvement in fit. Tighter intervals mean a more reliable forecast.
 
-The plot shows both forecasts against train and test. ARIMA projects a flat line with wide bands. SARIMAX follows the seasonal peaks and troughs.
+
+The forecast follows the seasonal peaks and the prediction intervals tighten because the model no longer has to absorb that variation into the noise term.
+
+
+The plot overlays both forecasts against the actuals. The plain model misses every seasonal peak. The seasonal model tracks the actuals through the test year.

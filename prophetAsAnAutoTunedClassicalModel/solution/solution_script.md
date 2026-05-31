@@ -1,11 +1,13 @@
 Solution: Prophet as an Auto-Tuned Classical Model
 
-We use Prophet to forecast retail sales for the holiday season. The question is whether an auto-tuned model can match the accuracy of the manual specification we built earlier.
+An auto-tuned model is only useful if the analyst can trust its defaults. In this solution we test whether Prophet's out-of-the-box configuration is good enough, or whether adding a regressor or changing the seasonality mode produces a meaningfully better forecast.
 
-The retail sales data shows a clear annual cycle with summer and winter peaks. Temperature helps explain some of the variation because warmer months drive outdoor purchases and colder months drive holiday shopping.
+We load the retail sales data, split at the end of 2023, and build four candidates. The first is Prophet with yearly seasonality enabled and nothing else. The second adds average temperature as a regressor. The third switches to multiplicative seasonality. The fourth combines the regressor and multiplicative seasonality.
 
-We format the data for Prophet by renaming the date column to ds and the sales column to y. We add temperature as a regressor. Prophet discovers the trend and seasonality automatically. The component plot shows the long-run growth trend, the twelve-month seasonal wave, and the temperature effect.
+The comparison table shows that the temperature regressor improves both MAE and MAPE across the board. The default configuration captures the broad seasonal shape but misses some of the within-month variation that temperature explains. Multiplicative seasonality does not help for this data, which tells us the amplitude of the seasonal wave is stable rather than growing with the trend.
 
-On the test set, Prophet captures the seasonal peaks without us having to specify any seasonal orders manually. The MAPE is low enough for operational planning. The trade-off is transparency. Prophet tells us what it found but not why it found it. ARIMA gives us coefficients, p-values, and diagnostic tests we can show to a regulator.
+The zoomed test-period plot makes the differences visible. We use solid, dashed, dotted, and dash-dot lines so the viewer can distinguish all four configurations at a glance. The default and multiplicative configs drift from the actuals during temperature swings. The two configurations with temperature stay closer, especially in the shoulder months where temperature deviates from its seasonal average.
 
-For a business forecast where speed matters more than auditability, Prophet is the right choice. For a regulated environment where every assumption must be documented, ARIMA or SARIMAX still wins.
+The monthly error bar plot drives the point home. Each bar shows how far off a given configuration was in a specific month. The temperature configurations produce shorter bars in almost every month, which means the improvement is consistent rather than concentrated in a single outlier.
+
+We recommend the configuration with yearly seasonality and the temperature regressor, using additive seasonality. The regressor improves accuracy at no cost to interpretability, and the component plot gives the business stakeholder a concrete story about what drives the forecast. Multiplicative seasonality adds complexity without a corresponding improvement in fit, so we leave it out.

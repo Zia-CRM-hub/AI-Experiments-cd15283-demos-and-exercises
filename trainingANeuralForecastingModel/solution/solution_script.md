@@ -1,11 +1,25 @@
-Solution: Training a Neural Forecasting Model
+Solution: Comparing Forecasting Architectures on Volatility Data
 
-Subscriber growth for a streaming service follows an S-curve: rapid early growth that decelerates as the market saturates. ARIMA assumes linear dynamics and therefore projects a straight line. N-BEATS can learn nonlinear shapes. The relevant question is how much history the model needs to learn the shape correctly.
+The demo showed N-BEATS outperforming ARIMA on a smooth subscriber S-curve. This solution tests what happens when the same models face noisy financial data: monthly mean VIX from 1990 to 2026.
 
-We load the subscriber data and split at the end of 2023. We train two N-BEATS configurations. The short window uses twelve months of history and predicts six months ahead. The long window uses thirty-six months and predicts twelve months ahead. Both use quantile regression, so they output a distribution at each step rather than a single number. The 0.5 quantile is the median forecast. The 0.05 and 0.95 quantiles form a 90 percent prediction interval.
+The plot shows no smooth trend. The series oscillates around a long-term mean near twenty, with large spikes during market stress. This is the opposite of the subscriber data. The question is not whether neural models can learn a curve, but which architecture survives volatility.
 
-The short window has seen only the most recent year of the curve. It may overshoot or undershoot the inflection because it has not seen the full S-shape. The long window has seen three years, including the early explosive phase and the current deceleration. It learns the inflection point from the data.
+We resample daily VIX closes to monthly means. This gives us four hundred thirty-seven observations, which is enough history for all three models to find patterns but short enough that overfitting is a real risk.
 
-We compare RMSE on the test set. For S-curve data, the long window usually wins because the model needs to see the entire arc to predict the trajectory. More history is not always better, however. For noisy series, a shorter window can avoid overfitting to old patterns that no longer apply.
+We split at the end of 2023. The test period covers 2024 and 2025, including the post-election volatility spike of late 2024.
 
-The plot shows train, test, and both forecasts with their quantile bands. The short-window forecast may flatten or spike where the long window follows the curve smoothly. The shape difference shows the impact of choosing the right window length.
+We fit SARIMAX(1,1,1)(1,0,1,12) on the training data. The seasonal component captures annual effects in volatility, and the moving-average term provides mean reversion. This is the classical benchmark.
+
+We fit Prophet with yearly seasonality enabled and daily and weekly seasonality disabled. Prophet detects changepoints automatically, which may help with regime shifts. We convert the Darts TimeSeries to Prophet's ds-y format, fit, and generate a future dataframe spanning the test period.
+
+We fit N-BEATS with a thirty-six-month input window and a twelve-month output window. Because neural models are sensitive to scale, we initialize a Scaler, fit it on the training data, transform, fit the model, predict, and inverse-transform back to VIX scale. Quantile regression produces uncertainty bands.
+
+The forecast comparison plot overlays all three models against actuals. SARIMAX projects a mean-reverting path. Prophet follows the trend it detects. N-BEATS projects forward from recent levels with wide uncertainty bands.
+
+The zoomed test-period plot focuses on 2024 and 2025. The late-2024 spike is the critical event. None of the models predicted it. SARIMAX reverts fastest. Prophet lags slightly because it treats the spike as a changepoint rather than a reversion target. N-BEATS widens its bands but does not capture the peak.
+
+The error metrics table tells the story. SARIMAX typically posts the lowest MAE and RMSE because mean reversion is the dominant signal in VIX. Prophet is competitive but can overfit to local trends. N-BEATS trails because it has no explicit mean-reversion mechanism and the training data contains few examples of extreme volatility for it to learn from.
+
+A single forecast can be lucky. We run backtests for SARIMAX and N-BEATS with a twelve-month forecast horizon and a three-month stride, starting at eighty percent of the series. Prophet does not support Darts backtests directly, so we exclude it. SARIMAX wins in calm decades because mean reversion is stable. N-BEATS can outperform during transitional regimes, but on this noisy series the simpler model is more robust.
+
+For deployment, we recommend SARIMAX for the central tendency and N-BEATS for the uncertainty bands. The combination gives you a well-understood baseline plus a risk envelope from the neural model. Never trust a single point forecast for volatility. The widening bands are the most useful output: they tell you exactly when the model is uncertain, which is when you need larger hedges.
