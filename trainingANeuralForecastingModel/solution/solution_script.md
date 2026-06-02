@@ -1,25 +1,23 @@
 Solution: Comparing Forecasting Architectures on Volatility Data
 
-The demo showed N-BEATS outperforming ARIMA on a smooth subscriber S-curve. This solution tests what happens when the same models face noisy financial data: monthly mean VIX from 1990 to 2026.
+The real test of a forecasting model is not how well it tracks a smooth growth curve or whether it can pick up on seasonal retail trends but whether it can trace a series that is highly volatile.
 
-The plot shows no smooth trend. The series oscillates around a long-term mean near twenty, with large spikes during market stress. This is the opposite of the subscriber data. The question is not whether neural models can learn a curve, but which architecture survives volatility.
+In this solution we use monthly measurements of the stock market volatility index, the VIX, from 1990 to 2026. We load the daily VIX data and resample to monthly means, giving us four hundred thirty-seven observations. The series oscillates around a long-term mean near twenty with no trend, no S-curve, no clear seasonality, and occasional violent spikes during market stress. We split at the end of 2023, leaving 2024 and 2025 for the test period. Most of 2024 is calm, ranging from twelve to twenty, then April 2025 jumps to nearly thirty-two — the largest single value in the test period by a wide margin.
 
-We resample daily VIX closes to monthly means. This gives us four hundred thirty-seven observations, which is enough history for all three models to find patterns but short enough that overfitting is a real risk.
+The first is a SARIMAX model with one autoregressive term, one difference, one moving-average term, and a seasonal component at lag twelve.
 
-We split at the end of 2023. The test period covers 2024 and 2025, including the post-election volatility spike of late 2024.
+The second is Prophet with yearly seasonality enabled and daily and weekly seasonality disabled.
 
-We fit SARIMAX(1,1,1)(1,0,1,12) on the training data. The seasonal component captures annual effects in volatility, and the moving-average term provides mean reversion. This is the classical benchmark.
+The third is N-BEATS with a thirty-six-month input window and a twelve-month output window, run through a Scaler and inverse-transformed back to VIX scale.
 
-We fit Prophet with yearly seasonality enabled and daily and weekly seasonality disabled. Prophet detects changepoints automatically, which may help with regime shifts. We convert the Darts TimeSeries to Prophet's ds-y format, fit, and generate a future dataframe spanning the test period.
+The forecast comparison plot overlays all three models against actuals from 2024 onward. The zoomed test-period plot focuses on the April 2025 jump, which is the critical event. None of the models predicted it, which is exactly what you would expect from a rare exogenous shock. SARIMAX reverts fastest afterward. Prophet lags slightly because it treats the jump as a changepoint. N-BEATS widens its bands but does not capture the peak.
 
-We fit N-BEATS with a thirty-six-month input window and a twelve-month output window. Because neural models are sensitive to scale, we initialize a Scaler, fit it on the training data, transform, fit the model, predict, and inverse-transform back to VIX scale. Quantile regression produces uncertainty bands.
+The error metrics table shows MAE, RMSE, and MAPE for all three models on the full test period. SARIMAX posts the lowest errors because mean reversion is the dominant signal in VIX.
 
-The forecast comparison plot overlays all three models against actuals. SARIMAX projects a mean-reverting path. Prophet follows the trend it detects. N-BEATS projects forward from recent levels with wide uncertainty bands.
+Because a single forecast at one horizon can be lucky. We run a backtest for N-BEATS — twelve-month horizon, twelve-month stride, walking forward through history — and print MAE and RMSE across all the historical windows instead of just one.
 
-The zoomed test-period plot focuses on 2024 and 2025. The late-2024 spike is the critical event. None of the models predicted it. SARIMAX reverts fastest. Prophet lags slightly because it treats the spike as a changepoint rather than a reversion target. N-BEATS widens its bands but does not capture the peak.
+The multi-horizon table slices the same predictions at six, twelve, eighteen, and twenty-four months. Prophet is the worst model at every horizon, with MAE between three point seven and four point eight regardless of where you cut the window. At six months, N-BEATS leads with an MAE under one, ahead of SARIMAX around one point seven. By twelve months, SARIMAX and N-BEATS are both under two. At eighteen and twenty-four months, SARIMAX holds near two point three to two point four while N-BEATS climbs past three point four.
 
-The error metrics table tells the story. SARIMAX typically posts the lowest MAE and RMSE because mean reversion is the dominant signal in VIX. Prophet is competitive but can overfit to local trends. N-BEATS trails because it has no explicit mean-reversion mechanism and the training data contains few examples of extreme volatility for it to learn from.
+The residual plots show whether each model systematically overshoots or undershoots. SARIMAX residuals cluster near zero in calm months but spike after volatility events. N-BEATS residuals are largest at inflections because the architecture projects the prior level forward and misses the reversal.
 
-A single forecast can be lucky. We run backtests for SARIMAX and N-BEATS with a twelve-month forecast horizon and a three-month stride, starting at eighty percent of the series. Prophet does not support Darts backtests directly, so we exclude it. SARIMAX wins in calm decades because mean reversion is stable. N-BEATS can outperform during transitional regimes, but on this noisy series the simpler model is more robust.
-
-For deployment, we recommend SARIMAX for the central tendency and N-BEATS for the uncertainty bands. The combination gives you a well-understood baseline plus a risk envelope from the neural model. Never trust a single point forecast for volatility. The widening bands are the most useful output: they tell you exactly when the model is uncertain, which is when you need larger hedges.
+For deployment, we recommend SARIMAX for central tendency at short horizons and N-BEATS for uncertainty quantification. Never trust a single point forecast for volatility.

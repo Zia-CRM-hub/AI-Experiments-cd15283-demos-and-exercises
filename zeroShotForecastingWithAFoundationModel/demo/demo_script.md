@@ -1,15 +1,13 @@
 Demo: Zero-Shot Forecasting with a Foundation Model
 
-Chronos-2 was pretrained on millions of time series. It has not seen the call volume data in this demo, but it recognizes general patterns such as seasonal cycles from its training corpus. No fit() call is required.
+Foundation models like Chronos-2 have been pretrained on millions of time series. It has not seen the call volume data in this demo, but it recognizes general patterns such as seasonal cycles and trend from its training corpus.
 
-In this demo we use Chronos-2 to forecast monthly call volume without any training on the specific dataset.
+In this demo we use Chronos-2 to forecast monthly call volume without any training on the specific dataset. The series spans six hundred months, with four hundred eighty months of training history and one hundred twenty months in the test period.
 
-We load the call volume data with the same train-test split used in previous demos. We load Chronos-2 small and call predict with one hundred samples for uncertainty estimation. No parameter selection, training, or waiting is involved. If Chronos-2 is not installed, we fall back to ARIMA.
+We load the call volume data and split after month four hundred eighty. The full series plot shows all six hundred months as a simple month index, with the train-test split marked at month four hundred eighty.
 
-We fit ARIMA as a baseline and plot both forecasts. On this data, the foundation model reproduces the seasonal pattern while ARIMA projects a straighter trend because it lacks the capacity to learn complex shapes without explicit seasonal terms.
+We load the pretrained Chronos-2 model from the HuggingFace hub, giving it an input chunk length of one hundred twenty months so it can see a full decade of history. We hand it the training data and it returns a point forecast for the full test period.
 
-We run backtests on both models using Darts' historical_forecasts, which advances the training window and generates forecasts at multiple historical points. This produces MAE, RMSE, and MAPE across many evaluation windows. A single forecast can be anomalous; backtesting averages across windows and gives a more reliable picture of model performance.
+We fit a seasonal ARIMA baseline and plot both forecasts. The comparison plot shows the last three years of training data in gray for context, then the full one hundred twenty months of actuals and both forecasts overlaid. The forecasts track the seasonal peaks and the upward trend across the entire test period.
 
-The error metrics table shows whether the foundation model's general knowledge is sufficient for this specific series. When the metrics favor Chronos-2, the pretraining has captured a pattern that applies here. When ARIMA wins, the specific dynamics of call volume differ from what the foundation model learned.
-
-Foundation models shift the workflow from model selection and training to evaluation of general knowledge against specific data. For short series with limited training data, the foundation model often outperforms. For long, well-behaved series, a tuned classical model trained on the data directly may still be preferable.
+The error metrics table shows whether the foundation model's general knowledge is sufficient for this specific series. With one hundred twenty months of context, Chronos-2 matches the SARIMA baseline across the full test period.

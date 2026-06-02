@@ -1,21 +1,22 @@
-Solution: Zero-Shot Forecasting with a Foundation Model
+Solution: Tuning a Foundation Model
 
-The demo compared Chronos-2 against ARIMA on monthly call volume. This solution uses subscriber data for a streaming service: an S-curve from 2020 to 2024 with COVID-driven acceleration and subsequent deceleration. The question is not just whether zero-shot forecasting works, but how much context it needs and whether a naive baseline can outperform it.
 
-We load the subscriber data and split at the end of 2023, leaving 2024 as the test period. The plot shows the full S-curve: flat pre-launch, explosive growth during lockdowns, and gradual flattening as the market saturates.
+In this exercise we load call volume data and run a hyperparameter grid sweep on Chronos-2. The data runs six hundred months, four hundred eighty for training and one hundred twenty for testing.
 
-We fit two baselines. ARIMA(2,1,2) is trained directly on the series. The seasonal naive forecast repeats the last twelve months of training data for each month in the test period. This naive benchmark costs nothing and requires no library installation, but it cannot capture trend changes.
+We define a grid of six combinations: input_chunk_length at twelve, forty-eight, and one hundred twenty, crossed with output_chunk_length at six and twelve. For each pair we fit Chronos-2
 
-We initialize Chronos-2 small. If it is not installed we fall back to ARIMA, which lets the notebook run anywhere but would not be acceptable in production.
+The grid shows two patterns. First, input_chunk_length dominates. With only twelve months of history both output lengths fail: six gives nineteen point two, twelve gives sixty-three point seven. At forty-eight months history the errors drop to thirteen point four and twelve point two. At one hundred twenty months input the best score is nine point nine at output_chunk_length twelve.
 
-We evaluate all three models at three horizons: six, twelve, and eighteen months. For each horizon we compute MAE, RMSE, and MAPE. The seasonal naive forecast is often competitive at short horizons because subscriber counts are stable year over year, but it degrades as the S-curve flattens because it repeats last year's growth rate regardless of deceleration.
+Second, output_chunk_length matters only once the input is long enough. At one hundred twenty months input, six outputs score fourteen point one and twelve outputs score nine point nine. Six performs worse because the model must autoregress through twenty individual prediction windows to reach one hundred twenty months, compounding error.
 
-Chronos-2 takes historical context as input. We test whether the amount of context matters by comparing forecasts generated from the last twelve months versus the full training set. The full set usually wins because the foundation model benefits from seeing the entire arc, but the improvement is modest. Foundation models compress training data into weights; the context window is a prompt, and once the model recognizes the general shape, additional history yields diminishing returns.
+The best configuration is input_chunk_length one hundred twenty and output_chunk_length twelve with an MAE of nine point nine. We compare this to baselines: plain ARIMA at twenty-three point three, seasonal naive at nineteen point three, and SARIMA at nine point four. The tuned foundation model nearly matches the best statistical model without any domain-specific configuration.
 
-The twelve-month forecast comparison plot overlays training data in gray, actuals in black, ARIMA in blue dashed, seasonal naive in green dotted, and Chronos in orange dash-dot with uncertainty bands. The zoomed test-period plot removes the training data and focuses on 2024. The uncertainty bands narrow when the history is stable and widen around inflection points.
+We check whether error accumulates over the horizon. Rolling cumulative MAE at twelve months is eleven point two for SARIMA and ten point four for Chronos. At thirty-six months it is nine point eight and nine point three. At sixty months nine point eight and nine point two. At one hundred twenty months nine point four and nine point nine. Both models are stable; error does not blow up at longer horizons.
 
-A single forecast can be lucky. We run backtests for ARIMA and Chronos with a three-month stride and a twelve-month horizon. The backtest shows where each model is consistently accurate and where it drifts. Chronos tracks the actuals closely through most of the evaluation period but diverges where the subscriber pattern differs from what the foundation model encountered during pretraining.
+A simple average of SARIMA and Chronos forecasts scores nine point two MAE, beating both individual models. Because the two models make different errors, the ensemble gains from diversification.
 
-At six and twelve months, Chronos typically posts lower MAE and MAPE than both baselines. At eighteen months the gap narrows and ARIMA becomes competitive. The degradation is gradual rather than abrupt.
+Residual diagnostics show lag-one autocorrelation of minus zero point zero two four for SARIMA and zero point zero seven three for Chronos. Both are near zero, meaning neither model has left exploitable structure in the residuals.
 
-For operational planning, a twelve-month plan can be generated once per quarter. An eighteen-month plan should be refreshed every six months. The seasonal naive forecast is the pragmatic baseline for rough numbers. ARIMA with a seasonal term is cheaper than Chronos in compute and dependencies. Chronos is worth the overhead only when the team needs uncertainty quantification without building a custom probabilistic model, or when the series has complex features that classical models cannot capture. On this specific subscriber series, a tuned classical model is probably the right choice.
+The heatmap plots MAE by input and output length. The top row is dark red — twelve months of history is catastrophically insufficient. The bottom row is yellow-green — one hundred twenty months of history gives the best results. The optimal cell is distinctly the lightest shade in the grid.
+
+The one hundred twenty month forecast plot overlays actuals in black, SARIMA in blue dashed, and the best Chronos configuration in orange dash-dot. Both models track the seasonal peaks and the upward trend across the full test period.
