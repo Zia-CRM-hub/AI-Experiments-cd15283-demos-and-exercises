@@ -1,31 +1,17 @@
 # Exercise 1.2: Forecasting in Spreadsheets
 
-A bakery owner hands you a spreadsheet of daily bread sales and says "how much should I bake next week?" You're going to build three simple forecasts using only spreadsheet functions — no Python, no fancy models.
+The demo showed four methods projecting forward from day 731. Now you test whether any of them would have been accurate on data you already have.
 
-## Data
-
-Import `data/bakery_sales.csv` into Google Sheets. You'll see two columns: `date` and `loaves_sold`, covering 731 days (Jan 2023 through Dec 2024).
+Use the same `bakery_sales.csv` in Google Sheets. Hide the last 14 days — days 718 through 731 — and pretend you do not know them. Build your forecasts using only days 1 through 717, then compare your predictions to the actuals for days 718 through 731.
 
 ## Tasks
 
-### 1. Naive Forecast
+1. **Naive holdout forecast.** Reference the last cell of the training period (B717) and copy it forward for all 14 hidden days. Compute the absolute error for each day: `=ABS(forecast - actual)`.
 
-In a new column, use the last day's sales as the forecast for every day of the next 2 weeks. Just reference the last cell — that's it. Whatever the bakery sold on the last day in the dataset, assume they'll sell exactly that much every day going forward.
+2. **Moving-average holdout forecasts.** Build 7-day and 30-day moving averages from the training period only, then project them forward for the 14 hidden days. Compute absolute errors for both.
 
-### 2. Moving Average
+3. **TREND holdout forecast.** Fit `TREND()` through days 1-717 only, then extend it to days 718-731. Compute absolute errors.
 
-Use `AVERAGE()` on the last 7 days to get a 7-day moving average. Then do the same for the last 30 days. Put both as flat-line forecasts for the next 2 weeks.
+4. **Total error.** Sum the 14 absolute errors for each method. Which method was most accurate on this holdout period?
 
-Which window feels more useful? Why?
-
-### 3. Trend Line
-
-Use `TREND()` to fit a straight line through all 731 days, then extend it 14 days forward. Does the bakery appear to be growing?
-
-## Putting It Together
-
-After building all three, make a line chart showing:
-- Actual sales (last 90 days)
-- Your three forecasts (naive, 7-day MA, 30-day MA, trend) projected 14 days forward
-
-Look at the chart and answer this: **can any of these methods tell you whether to bake more on Saturdays?**
+5. **Does the winner matter?** The best method on this historical test is not necessarily the best method for next week. Explain why or why not.

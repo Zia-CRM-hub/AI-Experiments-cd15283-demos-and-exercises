@@ -7,7 +7,8 @@ In this demo, we use monthly airline passengers to see how this works in practic
 
 We load the data and split chronologically, holding out the last twelve months.
 
-We fit a plain ARIMA model with two autoregressive terms, one difference, and one moving-average term, but no seasonal component. Because this model cannot see the annual cycle, it treats the seasonal oscillation as noise. 
+We fit a plain ARIMA model with two autoregressive terms, one difference, and one moving-average term, but no seasonal c
+omponent. Because this model cannot see the annual cycle, it treats the seasonal oscillation as noise. 
 
 Next we add a seasonal component at lag twelve and refit. Now the model can appropriately capture the annual pattern.
 

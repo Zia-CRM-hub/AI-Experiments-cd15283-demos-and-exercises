@@ -1,11 +1,11 @@
 Demo: Forecasting with BI Tools
 
-Spreadsheet forecasts built by hand produce flat projections. They do not capture the Saturday bump in bakery sales. Feeding the same 731-day dataset into Tableau yields different results.
+We load three years of daily coffee order data into Tableau and drag Date onto the columns shelf and Orders onto rows. The line chart shows the daily history.
 
-In Tableau, placing Date on columns and Loaves Sold on rows produces the line chart. Activating Show Forecast generates a forward projection with visible weekly bumps instead of a flat line. Tableau detected the 7-day cycle automatically.
+We right-click the chart and choose Show Forecast. Tableau extends the line past the last data point. The projection is not flat; it has a repeating weekly shape. The Saturday peaks and Monday dips from the historical line continue into the future.
 
-The Describe Forecast dialog shows that Tableau used an ETS (Error, Trend, Seasonal) model. It identified a slight upward trend, consistent with the TREND() result, and a seasonal period of 7 days. The spreadsheet methods could not detect this weekly pattern.
+We open Describe Forecast to see what Tableau chose. It used an ETS model with a seven-day seasonal period. The tool found the weekly cycle on its own.
 
-Tableau selected the ETS model automatically. The smoothing parameters are hidden, and the seasonality type (additive or multiplicative) is not user-configurable through this interface. This automation is sufficient when the only requirement is a forecasted number. It becomes a limitation when the forecast logic must be explainable or when the automatic detection is incorrect.
+The forecast is useful when we need a projected number quickly and do not want to configure a model by hand. The limitation is that we cannot see the smoothing parameters or change the seasonality type. The model is a black box.
 
-For full control over model selection, parameters, and seasonality assumptions, build the model in Python.
+When the forecast logic must be explainable or when we need to override the automatic choice, we build the model ourselves.

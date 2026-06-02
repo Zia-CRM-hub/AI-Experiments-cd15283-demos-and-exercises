@@ -2,9 +2,9 @@
 
 ## Context
 
-We're using a bakery's daily sales data (731 days, Jan 2023 - Dec 2024) to show what spreadsheet forecasting can and can't do.
+We're using a bakery's daily sales data (731 days, Jan 2023 - Dec 2024) to show what spreadsheet forecasting can and can't do. While more advanced tools are necessary for more thorough evaluations, someetimes the right choice in a business context is the one that is communicated fastest. if you're working with others in your business, chances are theyll be a lot more comfortable with a tool like excel or google sheets than with a csv file you send them. communicating quickly with these stakeholders by using the same tools as them makes your results much more accessible and likely to be used in decision-making. when these business leaders can't see things for themselves and understand them at some level, misunderstandings are more common and doubt about the trustworthiness of any forecast can result in more uninformed decisions because the time wasn't taken to ensure the recommendations were made available to those who needed it. 
 
-The point isn't that spreadsheets are bad — for a bakery owner who needs a quick answer, `AVERAGE` and `TREND` are genuinely useful. The limitation is that they can't capture patterns like day-of-week effects. All three methods (naive, moving average, trend) produce flat or straight-line forecasts that treat every day the same.
+for a bakery owner who needs a quick answer, `AVERAGE` and `TREND` are genuinely useful. The limitation is that they can't capture patterns like day-of-week effects. All three methods (naive, moving average, trend) produce flat or straight-line forecasts that treat every day the same.
 
 ## Demo Flow
 

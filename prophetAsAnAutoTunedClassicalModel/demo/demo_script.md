@@ -6,7 +6,7 @@ In this demo we use monthly retail sales data to see how Prophet handles a real 
 
 We load the data and format it for Prophet, which needs columns named ds and y instead of a DatetimeIndex. We keep temperature as a separate column because it explains within-month variation that pure seasonality might miss.
 
-We enable yearly seasonality and disable weekly and daily because the data are monthly. We add temperature as an extra regressor. Then we call fit() and Prophet handles the decomposition automatically.
+We enable yearly seasonality and disable weekly and daily because the data are monthly. We add temperature as an extra regressor. Then we call fit() and Prophet handles the decomposition automatically. We then project forward the data in time with temperature so that we can predict using this future data.
 
 The component plot breaks the forecast into three pieces. The trend shows the long-run direction. The yearly seasonality shows the annual cycle. The temperature effect shows how sales respond to temperature after seasonality is already accounted for.
 
