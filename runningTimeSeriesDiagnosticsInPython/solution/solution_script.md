@@ -1,10 +1,17 @@
 Solution: Running Time-Series Diagnostics in Python
 
+The demo checked whether residuals were white noise using autocorrelation plots and the Ljung-Box test. Here we tackle a different diagnostic question: whether the residuals are normally distributed and whether the model's prediction intervals can be trusted.
 
-In this demo, we are investigating electricity demand and exploring diagnostics to supplement models in our analyses.
+We load the electricity demand series and split it into a training period of seventy-two months and a holdout period of twenty-four months. We fit ARIMA(2,1,1) on the training data and keep the test set untouched so we can evaluate out-of-sample interval coverage honestly.
 
-We load the electricity demand data and split it at the end of 2023. We start with a basic ARIMA model — two autoregressive terms, one difference, and one moving-average term. It runs and converges, but the diagnostics immediately flag problems. The residual ACF shows a massive spike at lag twelve sitting well above the confidence band, and Ljung-Box returns a p-value of essentially zero. That spike is the annual seasonality — summer peaks and winter troughs — that this ARIMA has no mechanism to capture. It is just sitting there in the residuals, fully predictable, which means the model is throwing away information.
+The histogram of residuals is roughly bell-shaped but has heavier tails than a perfect normal. The Q-Q plot shows the same thing: most points follow the diagonal, but the extremes deviate upward and downward. That visual evidence already suggests the residuals are not perfectly normal.
 
-We fix that by adding seasonal terms. We fit a SARIMAX with the same non-seasonal structure plus a seasonal component at lag twelve, and we include average temperature as an exogenous regressor. Temperature explains some within-month variation, and the seasonal terms absorb the annual cycle. The residual ACF now shows no significant spike at lag twelve. Ljung-Box shifts to zero point zero five zero seven — right on the edge of passing — while AIC and BIC both drop by roughly four hundred points from the ARIMA values.
+We confirm with the Shapiro-Wilk test. The p-value is 0.0034, so we reject normality. For this dataset, the ARIMA residuals deviate from the normal distribution that the model assumes when it builds prediction intervals.
 
-The ARIMA never captured the annual cycle, so it shows up as a lag-twelve spike in the residuals with Ljung-Box p near zero point zero zero zero one. The SARIMAX absorbed that cycle with seasonal terms and temperature, passes Ljung-Box at p near zero point zero five, and wins on AIC and BIC by roughly four hundred points each. SARIMAX is the model that goes to production.
+Because the residuals are non-normal, the analytic prediction intervals from the model may not achieve their stated coverage on the holdout set. We check by forecasting the twenty-four test months and pulling the model's built-in 95 percent confidence bands. Only 87.5 percent of the actual test observations fall inside those parametric bands. Three out of twenty-four points land outside, which is too many for a 95 percent interval.
+
+To fix this, we generate bootstrap intervals. We resample the training residuals with replacement, add them back to the forecast mean, and repeat two thousand times. The 2.5th and 97.5th percentiles of those simulated paths give us empirical 95 percent intervals.
+
+When we check coverage on the same holdout set, 100 percent of the actual observations fall inside the bootstrap bands. The plot shows the actual demand staying inside the bootstrap intervals throughout the entire test period, while the parametric bands miss three points because they are too narrow on the tails.
+
+The Shapiro-Wilk result tells us the residuals are non-normal, and the coverage comparison proves that the analytic intervals suffer for it. The parametric bands fail to cover the data at the promised rate, while the bootstrap bands fix the problem by respecting the true shape of the errors. For production planning, always run this check before you hand prediction intervals to management.

@@ -1,12 +1,11 @@
 Solution: Transforming Time-Series Data in pandas
 
-Before fitting ARIMA on a time series, we need to know whether the data is already stationary or if it needs to be transformed. In this exercise, we look at two examples: daily bike-share rides and Melbourne temperatures.
+The exercise uses the same solar farm data as the demo but approaches it from a completely different angle. Instead of inspecting rolling statistics and applying a raw first difference, we remove the seasonal pattern first and see what is left.
 
-We start by computing 30-day rolling means and standard deviations for each series, then run the Augmented Dickey-Fuller test on both raw series. 
+We load three years of daily energy production and compute the average output for each calendar month across all years. January averages around forty kilowatt-hours while July averages around one hundred twenty. We map every day to its monthly average and subtract it from the raw observation.
 
-We apply differencing to the rides, replacing each value with the day-over-day change. When we re-run the ADF test on the differenced series, we confirm it is now stationary.
+The original series shows the familiar seasonal arc climbing toward summer and dropping in winter. After subtracting the monthly averages, the deseasonalized series hovers around zero with the seasonal arc flattened out. The scale changes from roughly twenty to one hundred forty kilowatt-hours down to roughly plus or minus twenty kilowatt-hours.
 
+We run the Augmented Dickey-Fuller test on the deseasonalized series. The p-value is near zero, well below zero point zero five. Removing the seasonal mean is enough because the non-stationarity in this data was purely seasonal. There is no remaining trend after the monthly pattern is removed.
 
-this set of plots shows side-by side how the patterns of the data look in the regular and differenced data. 
-
- The rolling mean traces a clear seasonal wave, high in summer and low in winter, bounded by a one-standard-deviation band. The bottom-left panel shows the differenced rides oscillating around zero. The top-right panel shows the Melbourne temperatures with a flat rolling mean and no visible trend. The bottom-right panel shows the differenced temperatures also centered on zero.
+We also apply first differencing to the deseasonalized series to show that it still works, but it is unnecessary here because seasonal adjustment alone already achieved stationarity. The differenced values center tightly around zero and the ADF p-value is also well below zero point zero five.

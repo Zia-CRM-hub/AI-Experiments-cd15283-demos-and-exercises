@@ -9,5 +9,5 @@ The comparison table shows that the temperature regressor improves both MAE and 
 The zoomed test-period plot makes the differences visible. We use solid, dashed, dotted, and dash-dot lines so the viewer can distinguish all four configurations at a glance. The default and multiplicative configs drift from the actuals during temperature swings. The two configurations with temperature stay closer, especially in the shoulder months where temperature deviates from its seasonal average.
 
 The monthly error bar plot drives the point home. Each bar shows how far off a given configuration was in a specific month. The temperature configurations produce shorter bars in almost every month, which means the improvement is consistent rather than concentrated in a single outlier.
-
+jfc 
 We recommend the configuration with yearly seasonality and the temperature regressor, using additive seasonality. The regressor improves accuracy at no cost to interpretability, and the component plot gives the business stakeholder a concrete story about what drives the forecast. Multiplicative seasonality adds complexity without a corresponding improvement in fit, so we leave it out.
